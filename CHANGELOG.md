@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.2a1](https://github.com/OpenVoiceOS/ovos-tts-plugin-espeakNG/tree/0.1.2a1) (2026-12-05)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-tts-plugin-espeakNG/compare/0.1.1a1...0.1.2a1)
+
+**Merged pull requests:**
+
+- fix\(test\): rename the ambiguous loop name ruff rejects [\#41](https://github.com/OpenVoiceOS/ovos-tts-plugin-espeakNG/pull/41) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.1.1a1](https://github.com/OpenVoiceOS/ovos-tts-plugin-espeakNG/tree/0.1.1a1) (2026-10-28)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-tts-plugin-espeakNG/compare/0.1.0a5...0.1.1a1)
