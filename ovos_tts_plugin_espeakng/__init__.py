@@ -1,5 +1,5 @@
 import subprocess
-from distutils.spawn import find_executable
+from shutil import which
 
 from ovos_plugin_manager.templates.tts import TTS, TTSValidator
 from ovos_utils import classproperty
@@ -29,8 +29,8 @@ class EspeakNGTTS(TTS):
 
         # allow user to override espeak binary path
         self.espeak_bin = self.config.get("binary") or \
-                          find_executable("espeak-ng") or \
-                          find_executable("espeak")
+                          which("espeak-ng") or \
+                          which("espeak")
 
     def get_tts(self, sentence, wav_file, lang=None, voice=None, **kwargs):
         lang = lang or self.lang
@@ -75,7 +75,7 @@ class EspeakNGValidator(TTSValidator):
 
 def _get_voices():
     """ helper method to populate plugin voice list """
-    espeak = find_executable("espeak-ng") or find_executable("espeak")
+    espeak = which("espeak-ng") or which("espeak")
     if not espeak:
         # espeak-ng not installed, do not report invalid config options
         return {}
