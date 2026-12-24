@@ -32,21 +32,6 @@ class EspeakNGTTS(TTS):
                           find_executable("espeak-ng") or \
                           find_executable("espeak")
 
-    def modify_tag(self, tag):
-        """Override to modify each supported ssml tag"""
-        if "%" in tag:
-            if "-" in tag:
-                val = tag.split("-")[1].split("%")[0]
-                tag = tag.replace("-", "").replace("%", "")
-                new_val = str(int(val) / 100)
-                tag = tag.replace(val, new_val)
-            elif "+" in tag:
-                val = tag.split("+")[1].split("%")[0]
-                tag = tag.replace("+", "").replace("%", "")
-                new_val = str(int(val) / 100)
-                tag = tag.replace(val, new_val)
-        return tag
-
     def get_tts(self, sentence, wav_file, lang=None, voice=None, **kwargs):
         lang = lang or self.lang
         voice = voice or self.voice
