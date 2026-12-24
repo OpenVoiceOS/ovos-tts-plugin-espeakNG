@@ -33,7 +33,7 @@ uv pip install --python .venv/bin/python --prerelease=allow -e '.[test]'
 | `ruff check .` | `lint.yml`. Ruff findings do not block. An `actionlint` finding in a workflow file fails the job. |
 | `python3 docs/check_examples.py` | none; run it after a change to the code, the `Dockerfile` or the pages |
 
-The workflows call reusable workflows of `OpenVoiceOS/gh-automations` at `@dev`.
+Three workflow files define their own jobs: `docker.yml`, `publish_docker.yml` and `conventional-label.yml`. The other workflow files call reusable workflows of `OpenVoiceOS/gh-automations` at `@dev`.
 
 ## Rules that tests and workflows enforce
 
