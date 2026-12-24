@@ -48,4 +48,4 @@ Three workflow files define their own jobs: `docker.yml`, `publish_docker.yml` a
 
 - Import runs `espeak-ng --voices` (`EspeakNGTTSPluginConfig`). Without the program, the result is empty.
 - `validate_lang()` does nothing.
-- Work on a branch from `dev`. `master` holds stable releases.
+- Work on a branch from `dev`. A push to `master` starts `publish_stable.yml`, which publishes a stable release.
