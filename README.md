@@ -24,7 +24,7 @@ Install the plugin in the environment that runs OpenVoiceOS:
 uv pip install --prerelease=allow ovos-tts-plugin-espeakng
 ```
 
-The `--prerelease=allow` flag is necessary because the newest stable release on PyPI is much older than these pages. Restart OpenVoiceOS after the install.
+The `--prerelease=allow` flag is necessary because the stable release 0.0.2 does not register the name `ovos-tts-plugin-espeakng` and has no `binary` key. Restart OpenVoiceOS after the install.
 
 ## Configuration
 
@@ -46,7 +46,7 @@ Put the keys of the plugin in a `tts.ovos-tts-plugin-espeakng` section.
 | `voice` | `m1` | The espeak-ng voice variant, for example `f1`. |
 | `binary` | `espeak-ng`, else `espeak` | The path of the program. By default, the plugin searches `PATH`. |
 
-When OpenVoiceOS loads the plugin and this section has no `lang`, ovos-plugin-manager copies the `lang` of your configuration into it. For each spoken message, ovos-audio gives the language of the session, and that language wins over `lang`.
+When OpenVoiceOS loads the plugin and this section has no `lang`, ovos-plugin-manager copies the `lang` of your configuration into it. For each spoken message, ovos-plugin-manager reads the language of the session, and that language wins over `lang`.
 
 ## Example
 

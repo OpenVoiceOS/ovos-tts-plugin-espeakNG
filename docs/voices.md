@@ -12,10 +12,10 @@ This page tells how the plugin selects a language and a voice. It also lists the
 
 ## The command
 
-The plugin runs this command for each sentence:
+The plugin runs this command once for each text that it synthesizes. The text can hold more than one sentence.
 
 ```text
-espeak-ng -m -w <wav_file> -v <lang>+<voice> <sentence>
+espeak-ng -m -w <wav_file> -v <lang>+<voice> <text>
 ```
 
 A call can give `lang` and `voice`. When a call gives none, the plugin uses its configuration. The [README](../README.md#configuration) lists the keys and the defaults.

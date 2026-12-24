@@ -84,7 +84,8 @@ for node in ast.walk(funcs["_get_voices"]):
             meta = {const(k): const(v) for k, v in zip(data["meta"].keys, data["meta"].values)}
             suffix = const(data["meta"].values[0].right).strip()
             voices.append([const(data["voice"]), meta["gender"], suffix])
-            check("priority and offline", (90, True), (meta["priority"], meta["offline"]))
+            check("priority and offline", True, meta["offline"] and
+                  f"has the priority {meta['priority']} and is marked as offline" in read("docs/voices.md"))
 check("voice table", voices,
       [[r[0], r[1], r[2].split('"')[1]] for r in rows("docs/voices.md", "voice")])
 
@@ -103,8 +104,10 @@ check("command flags", flags,
 
 # get_tts arguments and the error message
 args = funcs["get_tts"].args
-check("get_tts arguments", [a.arg for a in args.args[1:]],
-      [r[0] for r in rows("docs/python.md", "Argument")])
+names = [a.arg for a in args.args[1:]]
+values = ["required"] * (len(names) - len(args.defaults)) + [str(const(d)) for d in args.defaults]
+check("get_tts arguments and defaults", [list(p) for p in zip(names, values)],
+      [r[:2] for r in rows("docs/python.md", "Argument")])
 message = next(const(n.exc.args[0]) for n in ast.walk(funcs["validate_connection"])
                if isinstance(n, ast.Raise))
 check("validator error", f"RuntimeError: {message}", blocks("docs/python.md", "text")[0].strip())
@@ -123,7 +126,8 @@ port = re.search(r"^EXPOSE (\d+)", docker, re.M).group(1)
 server = read("docs/server.md")
 check("ports in server.md", {port}, set(re.findall(r"(?:localhost:|port `|-p )(\d{4})", server)))
 check("engine name", True, f"--engine {module}" in server and f'"{module}"' in docker)
-check("dev tag in docker.yml", True, "value=dev" in read(".github/workflows/docker.yml"))
+check("dev tag in docker.yml and server.md", True,
+      "value=dev" in read(".github/workflows/docker.yml") and f"{module}:dev" in server)
 compose = read("docker-compose.yml")
 service = re.search(r"^services:\n\s+(\S+):", compose, re.M).group(1)
 interval = re.search(r"interval: (\d+)s", compose).group(1)
