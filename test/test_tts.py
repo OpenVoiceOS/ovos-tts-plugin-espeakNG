@@ -1,29 +1,47 @@
+import importlib
 import os
+import sys
 import tempfile
 import unittest
 import wave
+from unittest.mock import patch
 
+import ovos_tts_plugin_espeakng
 from ovos_tts_plugin_espeakng import EspeakNGTTS, _get_voices
 
 
-class TestModifyTag(unittest.TestCase):
+class TestProsodyPercent(unittest.TestCase):
+    """espeak-ng reads a signed percentage itself: +50% is 150% of the normal rate."""
+
     @classmethod
     def setUpClass(cls):
         cls.tts = EspeakNGTTS()
 
-    def test_percentage_increase_tag(self):
-        # +50% should become a +0.5 style fraction with markup chars stripped
-        out = self.tts.modify_tag('rate+50%')
-        self.assertNotIn("%", out)
-        self.assertIn("0.5", out)
+    def _seconds(self, ssml):
+        path = os.path.join(tempfile.mkdtemp(), "out.wav")
+        self.tts.get_tts(self.tts.validate_ssml(ssml), path)
+        with wave.open(path, "rb") as f:
+            return f.getnframes() / f.getframerate()
 
-    def test_percentage_decrease_tag(self):
-        out = self.tts.modify_tag('rate-25%')
-        self.assertNotIn("%", out)
-        self.assertIn("0.25", out)
+    def test_percentage_reaches_espeak_unchanged(self):
+        for value in ("+50%", "-25%", "80%"):
+            ssml = f'<speak><prosody rate="{value}">hello</prosody></speak>'
+            self.assertEqual(self.tts.validate_ssml(ssml), ssml)
 
-    def test_tag_without_percent_unchanged(self):
-        self.assertEqual(self.tts.modify_tag("speak"), "speak")
+    def test_sign_selects_faster_or_slower(self):
+        text = "one two three four five six seven eight nine ten"
+        normal = self._seconds(f"<speak>{text}</speak>")
+        faster = self._seconds(f'<speak><prosody rate="+50%">{text}</prosody></speak>')
+        slower = self._seconds(f'<speak><prosody rate="-30%">{text}</prosody></speak>')
+        self.assertLess(faster, normal * 0.9)
+        self.assertGreater(slower, normal * 1.1)
+
+
+class TestImport(unittest.TestCase):
+    def test_import_without_distutils(self):
+        """Python 3.12 has no distutils."""
+        with patch.dict(sys.modules, {"distutils": None, "distutils.spawn": None}):
+            importlib.reload(ovos_tts_plugin_espeakng)
 
 
 class TestEspeakNGTTS(unittest.TestCase):
