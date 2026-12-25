@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.3a3](https://github.com/OpenVoiceOS/ovos-tts-plugin-espeakNG/tree/0.1.3a3) (2026-12-25)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-tts-plugin-espeakNG/compare/0.1.3a2...0.1.3a3)
+
+**Merged pull requests:**
+
+- docs: rewrite the README and add a docs folder [\#52](https://github.com/OpenVoiceOS/ovos-tts-plugin-espeakNG/pull/52) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.1.3a2](https://github.com/OpenVoiceOS/ovos-tts-plugin-espeakNG/tree/0.1.3a2) (2026-12-23)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-tts-plugin-espeakNG/compare/0.1.3a1...0.1.3a2)
