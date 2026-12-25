@@ -1,49 +1,51 @@
 # ovos-tts-plugin-espeakNG
 
-OVOS TTS plugin wrapping the `espeak-ng` (or `espeak`) command-line synthesizer. Offline, multilingual, SSML-aware.
+An OpenVoiceOS TTS plugin that runs the `espeak-ng` program (or `espeak`) to write a WAV file.
+
+## Map
+
+| File | Content |
+| :--- | :--- |
+| `ovos_tts_plugin_espeakng/__init__.py` | The whole plugin: `EspeakNGTTS`, `EspeakNGValidator`, `_get_voices()`, `EspeakNGTTSPluginConfig` |
+| `ovos_tts_plugin_espeakng/version.py` | Version, written by the release workflows |
+| `pyproject.toml` | Metadata and the entry points `opm.tts` and `opm.tts.config` |
+| `test/test_tts.py`, `test/test_validator.py` | Unit tests |
+| `test/end2end/test_tts_intelligibility.py` | Round trip through a speech-to-text model |
+| `test/license_tests.py` | License check script; its name does not match the default pytest pattern |
+| `Dockerfile`, `docker-compose.yml` | ovos-tts-server image with this plugin |
+| `README.md`, `docs/` | User documentation |
 
 ## Setup
 
+The tests need the espeak-ng program on `PATH`.
+
 ```bash
-pip install .
-apt-get install espeak-ng   # the espeak-ng binary must be on PATH
+uv venv
+uv pip install --python .venv/bin/python --prerelease=allow -e '.[test]'
 ```
 
-Runtime dep: `ovos-plugin-manager`. The plugin shells out to the `espeak-ng` binary (falls back to `espeak`); the path can be overridden via config key `binary`.
+## Test and lint
 
-## Test
+| Command | Workflow that runs it |
+| :--- | :--- |
+| `.venv/bin/pytest test --ignore=test/end2end` | `build-tests.yml` |
+| `TTS_MAX_WER=0.5 .venv/bin/pytest test/end2end/test_tts_intelligibility.py` | `tts-intelligibility.yml` |
+| `ruff check .` | `lint.yml`. Ruff findings do not block. An `actionlint` finding in a workflow file fails the job. |
+| `python3 docs/check_examples.py` | none; run it after a change to the code, the `Dockerfile` or the pages |
 
-No unit tests exist. `test/license_tests.py` only checks dependency licenses, not behavior. There is no configured test runner.
+Three workflow files define their own jobs: `docker.yml`, `publish_docker.yml` and `conventional-label.yml`. The other workflow files call reusable workflows of `OpenVoiceOS/gh-automations` at `@dev`.
 
-## Lint/Typecheck
+## Rules that tests and workflows enforce
 
-None configured.
+- A missing program raises `RuntimeError`, not `ImportError` (`test/test_validator.py`).
+- `modify_tag()` removes `%` and writes a fraction (`test/test_tts.py`).
+- `get_tts()` writes a WAV file that has frames (`test/test_tts.py`).
+- The mean word error rate of the round trip is 0.5 or less (`tts-intelligibility.yml`).
+- `release_workflow.yml` and `publish_stable.yml` write `version.py`. Do not edit it by hand.
+- `docker.yml` builds the image on a pull request that changes `Dockerfile`, `.dockerignore`, `pyproject.toml` or the workflow.
 
-## Layout
+## Behaviour to keep in mind
 
-- `ovos_tts_plugin_espeakng/__init__.py` — the whole plugin:
-  - `EspeakNGTTS(TTS)` — `get_tts()` calls `espeak-ng -m -w <wav> -v <lang>+<voice> <sentence>`; SSML tags declared; `modify_tag()` rewrites prosody percentages; `available_languages` derives from `_get_voices()`.
-  - `EspeakNGValidator(TTSValidator)` — `validate_connection()` errors if no espeak binary; `validate_lang()` is a stub.
-  - `_get_voices()` — parses `espeak --voices`, builds the per-language `m1`/`f1` voice config map used both for `available_languages` and the sample-config entry point.
-- Entry-point group: `mycroft.plugin.tts` (plugin) and `mycroft.plugin.tts.config` (sample configs) in `setup.py`. These are the legacy group names; modern OVOS plugins use `opm.tts` / `opm.tts.config`.
-- `Dockerfile` + `publish_docker.yml` build an `ovos-tts-server` container exposing the engine over HTTP.
-
-## Conventions (Org hard rules)
-
-- Branches: `dev` (work) and `master` (stable). NEVER use `main`.
-- Never edit `version.py` / version fields by hand; gh-automations bumps semver from conventional-commit prefixes (`feat:`, `fix:`, `feat!:`).
-- New repos are private by default; do not make source public without asking.
-- Commit identity: `JarbasAi <jarbasai@mailfence.com>`.
-- Reference `OpenVoiceOS/gh-automations` reusable workflows at `@dev`.
-- No Neon / `neon-*` references.
-- No meta-commentary (no history, dates, "design mistake" language); describe current state only.
-- CI is provided by `OpenVoiceOS/gh-automations`.
-
-## Gotchas
-
-- Packaging is stale: `setup.py` hardcodes `install_requires=['ovos-plugin-manager>=0.0.1a12']` and ignores `requirements.txt` (`ovos-plugin-manager>=2.1.0,<2.2.0`). License field says `GPL-3.0-or-later` while a classifier says Apache. Version is hand-pinned (`0.0.3a1`) and Python 2.7/3.0-3.6 classifiers are listed.
-- `_get_voices()` runs `espeak --voices` at import time; on a machine without the binary it returns `{}`, so the sample-config entry point and `available_languages` are empty.
-- `validate_lang()` is a no-op stub; languages are not actually validated against the engine.
-- 3-letter language codes from espeak are silently dropped; dialect codes are merged to the base lang (with an en-us/en-gb special case).
-- CI does not use gh-automations; `license_tests.yml` calls a NeonGecko reusable workflow (forbidden by org rules). `dev2master.yml` pushes dev->master ad hoc rather than via the standard release workflow.
-- Committed scratch/sample artifacts: `ovos_tts_plugin_espeakng.egg-info/` and `espeak.wav`.
+- Import runs `espeak-ng --voices` (`EspeakNGTTSPluginConfig`). Without the program, the result is empty.
+- `validate_lang()` does nothing.
+- Work on a branch from `dev`. A push to `master` starts `publish_stable.yml`, which publishes a stable release.
