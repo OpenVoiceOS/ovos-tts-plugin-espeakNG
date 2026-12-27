@@ -55,12 +55,17 @@ calls = [n for n in ast.walk(tree) if isinstance(n, ast.Call)]
 # configuration keys and defaults
 defaults = {const(c.args[0]): const(c.args[1]) for c in calls
             if ast.unparse(c.func) == "config.setdefault" and const(c.args[1]) is not None}
-binary_keys = [const(c.args[0]) for c in calls if ast.unparse(c.func) == "self.config.get"]
+binary_keys = [const(c.args[0]) for c in calls
+               if ast.unparse(c.func) == "self.config.get" and const(c.args[0]) is not None]
+options = ast.literal_eval(next(n.iter for n in funcs["get_tts"].body if isinstance(n, ast.For)))
 engine = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == "EspeakNGTTS")
 programs = [const(c.args[0]) for c in ast.walk(engine)
             if isinstance(c, ast.Call) and ast.unparse(c.func) == "find_executable"]
 table = {r[0]: r[1] for r in rows("README.md", "Key")}
-check("config keys", sorted([*defaults, *binary_keys]), sorted(table))
+check("config keys", sorted([*defaults, *binary_keys, *dict(options)]), sorted(table))
+effects = {r[0]: r[2] for r in rows("README.md", "Key")}
+for key, flag in options:
+    check(f"flag of {key}", True, f"({flag})" in effects.get(key, ""))
 for key, value in defaults.items():
     check(f"default of {key}", value, table.get(key))
 check("default programs", ", else ".join(programs), table.get("binary"))

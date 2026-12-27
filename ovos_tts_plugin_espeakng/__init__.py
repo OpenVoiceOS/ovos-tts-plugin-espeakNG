@@ -50,9 +50,14 @@ class EspeakNGTTS(TTS):
     def get_tts(self, sentence, wav_file, lang=None, voice=None, **kwargs):
         lang = lang or self.lang
         voice = voice or self.voice
-        subprocess.call(
-            [self.espeak_bin, '-m', "-w", wav_file, '-v', lang + '+' +
-             voice, sentence])
+        options = []
+        for key, flag in (("amplitude", "-a"), ("gap", "-g"), ("capital", "-k"),
+                          ("pitch", "-p"), ("speed", "-s")):
+            value = self.config.get(key)
+            if value is not None:
+                options.extend([flag, str(value)])
+        subprocess.call([self.espeak_bin, "-m", "-w", wav_file, "-v",
+                         lang + "+" + voice, *options, sentence])
         return wav_file, None
 
     @classproperty
