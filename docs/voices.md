@@ -12,11 +12,13 @@ This page tells how the plugin selects a language and a voice. It also lists the
 
 ## The command
 
-The plugin runs this command once for each text that it synthesizes. The text can hold more than one sentence.
+Without speech options, the plugin runs this command for each text that it synthesizes. The text can hold more than one sentence.
 
 ```text
 espeak-ng -m -w <wav_file> -v <lang>+<voice> <text>
 ```
+
+The plugin inserts configured speech options before the text. For example, the README configuration adds `-a 80 -p 20 -s 135`. The `-m` flag stays in place for SSML.
 
 A call can give `lang` and `voice`. When a call gives none, the plugin uses its configuration. The [README](../README.md#configuration) lists the keys and the defaults.
 
@@ -63,7 +65,6 @@ The plugin changes a tag that holds `%` and a `+` or `-` sign. It removes the si
 
 - The sign of a percentage is lost. `+50%` and `-50%` both become `0.5`.
 - A tag that holds `%` and also a hyphen in another place can raise `ValueError`. An example is `pitch="x-low"` with a `rate` in percent in the same tag.
-- The plugin has no keys for speed, pitch, amplitude or word gap. [Issue #2](https://github.com/OpenVoiceOS/ovos-tts-plugin-espeakNG/issues/2) asks for them.
 - The plugin does not check the language when it loads.
 - The plugin does not read the exit status of espeak-ng. When espeak-ng fails, `get_tts` still returns the path, and the file can be missing.
 - `available_languages` and the voice configurations ignore the `binary` key. They use the program on `PATH`.

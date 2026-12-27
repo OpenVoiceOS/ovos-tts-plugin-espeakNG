@@ -2,6 +2,7 @@ import os
 import tempfile
 import unittest
 import wave
+from unittest.mock import patch
 
 from ovos_tts_plugin_espeakng import EspeakNGTTS, _get_voices
 
@@ -45,6 +46,22 @@ class TestEspeakNGTTS(unittest.TestCase):
         langs = self.tts.available_languages
         self.assertTrue(langs)
         self.assertTrue(any(lang.startswith("en") for lang in langs))
+
+    def test_get_tts_speech_options(self):
+        tts = EspeakNGTTS(config={"amplitude": "80", "gap": 0, "capital": 2,
+                                  "pitch": 0, "speed": "135"})
+        text = '<speak><prosody rate="slow">Hello</prosody></speak>'
+        with patch("ovos_tts_plugin_espeakng.subprocess.call") as call:
+            tts.get_tts(text, "out.wav", lang="en-gb", voice="f1")
+        call.assert_called_once_with([
+            tts.espeak_bin, "-m", "-w", "out.wav", "-v", "en-gb+f1",
+            "-a", "80", "-g", "0", "-k", "2", "-p", "0", "-s", "135", text])
+
+    def test_get_tts_without_speech_options(self):
+        with patch("ovos_tts_plugin_espeakng.subprocess.call") as call:
+            self.tts.get_tts("Hello", "out.wav")
+        call.assert_called_once_with([
+            self.tts.espeak_bin, "-m", "-w", "out.wav", "-v", self.tts.lang + "+" + self.tts.voice, "Hello"])
 
     def test_get_tts_creates_valid_wav(self):
         path = os.path.join(tempfile.mkdtemp(), "espeak_out.wav")

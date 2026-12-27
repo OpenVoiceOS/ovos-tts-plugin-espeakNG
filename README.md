@@ -33,18 +33,28 @@ Select the plugin in `mycroft.conf`:
 ```json
 {
   "tts": {
-    "module": "ovos-tts-plugin-espeakng"
+    "module": "ovos-tts-plugin-espeakng",
+    "ovos-tts-plugin-espeakng": {
+      "speed": 135,
+      "amplitude": 80,
+      "pitch": 20
+    }
   }
 }
 ```
 
-Put the keys of the plugin in a `tts.ovos-tts-plugin-espeakng` section.
+Put the keys of the plugin in a `tts.ovos-tts-plugin-espeakng` section. The five speech options accept integers or numeric strings. Omit an option to use the program’s default.
 
 | Key | Default | Effect |
 | :--- | :--- | :--- |
 | `lang` | `en-us` | The language for a call that gives no language. |
 | `voice` | `m1` | The espeak-ng voice variant, for example `f1`. |
 | `binary` | `espeak-ng`, else `espeak` | The path of the program. By default, the plugin searches `PATH`. |
+| `amplitude` | `100` | Volume from 0 to 200 (`-a`). |
+| `gap` | `0` | Pause between words in units of 10 ms at the default speed (`-g`). |
+| `capital` | `0` | Mark capitals with a sound (1), the word “capitals” (2) or a pitch increase (higher values) (`-k`). |
+| `pitch` | `50` | Pitch from 0 to 99 (`-p`). |
+| `speed` | `175` | Approximate words per minute (`-s`). |
 
 When OpenVoiceOS loads the plugin and this section has no `lang`, ovos-plugin-manager copies the `lang` of your configuration into it. For each spoken message, ovos-plugin-manager reads the language of the session, and that language wins over `lang`.
 
